@@ -1,0 +1,27 @@
+{
+  "habits": [
+    {
+      "id": "eed95128-fbed-41e4-8337-919419646ab9",
+      "name": "dsa",
+      "description": "",
+      "icon": "💪",
+      "color": "bg-indigo-500",
+      "frequency": "daily",
+      "completedDates": [
+        "2025-12-04"
+      ],
+      "streak": 0
+    },
+    {
+      "id": "756c79b8-74dd-4ae2-8aa0-1cba72f778c5",
+      "name": "AI",
+      "description": "",
+      "icon": "📝",
+      "color": "bg-indigo-500",
+      "frequency": "daily",
+      "completedDates": [],
+      "streak": 0
+    }
+  ],
+  "journalEntries": []
+}

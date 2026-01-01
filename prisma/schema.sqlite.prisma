@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Habit {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  icon        String
+  color       String
+  frequency   String
+  streak      Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  completions HabitCompletion[]
+}
+
+model HabitCompletion {
+  id        String   @id @default(uuid())
+  habitId   String
+  date      String   // Format: YYYY-MM-DD
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+}
+
+model JournalEntry {
+  id        String   @id @default(uuid())
+  date      String   @unique // Format: YYYY-MM-DD
+  content   String
+  mood      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
