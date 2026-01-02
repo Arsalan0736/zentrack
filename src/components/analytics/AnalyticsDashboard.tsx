@@ -133,73 +133,73 @@ export function AnalyticsDashboard() {
     }
 
     return (
-        <div className="max-w-6xl mx-auto p-6">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-slate-800">Analytics</h1>
-                <p className="text-slate-500 mt-1">Track your progress and identify patterns</p>
+        <div className="max-w-6xl mx-auto p-4 md:p-6">
+            <div className="mb-6 md:mb-8">
+                <h1 className="text-2xl md:text-3xl font-bold text-slate-800">Analytics</h1>
+                <p className="text-sm md:text-base text-slate-500 mt-1">Track your progress and identify patterns</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                    <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
-                        <Target size={24} />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3 md:gap-4">
+                    <div className="p-2 md:p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <Target size={20} className="md:w-6 md:h-6" />
                     </div>
                     <div>
-                        <div className="text-sm text-slate-500">Active Habits</div>
-                        <div className="text-2xl font-bold text-slate-800">{stats.activeHabits}</div>
+                        <div className="text-[10px] md:text-sm text-slate-500">Active Habits</div>
+                        <div className="text-lg md:text-2xl font-bold text-slate-800">{stats.activeHabits}</div>
                     </div>
                 </div>
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                    <div className="p-3 bg-green-50 text-green-600 rounded-xl">
-                        <TrendingUp size={24} />
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3 md:gap-4">
+                    <div className="p-2 md:p-3 bg-green-50 text-green-600 rounded-xl">
+                        <TrendingUp size={20} className="md:w-6 md:h-6" />
                     </div>
                     <div>
-                        <div className="text-sm text-slate-500">Avg. Completion</div>
-                        <div className="text-2xl font-bold text-slate-800">{stats.avgCompletion}%</div>
+                        <div className="text-[10px] md:text-sm text-slate-500">Avg. Completion</div>
+                        <div className="text-lg md:text-2xl font-bold text-slate-800">{stats.avgCompletion}%</div>
                     </div>
                 </div>
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                    <div className="p-3 bg-yellow-50 text-yellow-600 rounded-xl">
-                        <Award size={24} />
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3 md:gap-4">
+                    <div className="p-2 md:p-3 bg-yellow-50 text-yellow-600 rounded-xl">
+                        <Award size={20} className="md:w-6 md:h-6" />
                     </div>
                     <div>
-                        <div className="text-sm text-slate-500">Longest Streak</div>
-                        <div className="text-2xl font-bold text-slate-800">{stats.longestStreak} days</div>
+                        <div className="text-[10px] md:text-sm text-slate-500">Longest Streak</div>
+                        <div className="text-lg md:text-2xl font-bold text-slate-800">{stats.longestStreak}d</div>
                     </div>
                 </div>
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                    <div className="p-3 bg-purple-50 text-purple-600 rounded-xl">
-                        <Calendar size={24} />
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-3 md:gap-4">
+                    <div className="p-2 md:p-3 bg-purple-50 text-purple-600 rounded-xl">
+                        <Calendar size={20} className="md:w-6 md:h-6" />
                     </div>
                     <div>
-                        <div className="text-sm text-slate-500">Best Month</div>
-                        <div className="text-2xl font-bold text-slate-800">{stats.bestMonth}</div>
+                        <div className="text-[10px] md:text-sm text-slate-500">Best Month</div>
+                        <div className="text-lg md:text-2xl font-bold text-slate-800 truncate max-w-[80px] md:max-w-none">{stats.bestMonth}</div>
                     </div>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-                <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                    <h3 className="text-lg font-bold text-slate-800 mb-6">Monthly Progress Trend</h3>
-                    <div className="h-[300px] w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 mb-6 md:mb-8">
+                <div className="lg:col-span-2 bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <h3 className="text-base md:text-lg font-bold text-slate-800 mb-6">Monthly Progress Trend</h3>
+                    <div className="h-[250px] md:h-[300px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <BarChart data={monthlyData}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} dy={10} />
-                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} dy={10} />
+                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
                                 <Tooltip
                                     cursor={{ fill: '#f8fafc' }}
-                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontSize: '12px' }}
                                 />
-                                <Bar dataKey="completion" fill="#6366f1" radius={[6, 6, 0, 0]} barSize={60} />
+                                <Bar dataKey="completion" fill="#6366f1" radius={[6, 6, 0, 0]} barSize={40} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                    <h3 className="text-lg font-bold text-slate-800 mb-6">Top Performing Habits</h3>
-                    <div className="space-y-6">
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <h3 className="text-base md:text-lg font-bold text-slate-800 mb-6">Top Performing Habits</h3>
+                    <div className="space-y-4 md:space-y-6">
                         {topHabits.length === 0 ? (
                             <div className="text-slate-400 text-sm text-center py-4">No habits yet</div>
                         ) : (
@@ -220,19 +220,19 @@ export function AnalyticsDashboard() {
                 </div>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-800 mb-2">Daily Activity (Last 30 Days)</h3>
-                <p className="text-sm text-slate-500 mb-6">Number of habits completed each day</p>
-                <div className="h-[200px] w-full">
+            <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <h3 className="text-base md:text-lg font-bold text-slate-800 mb-1">Daily Activity (Last 30 Days)</h3>
+                <p className="text-xs md:text-sm text-slate-500 mb-6">Number of habits completed each day</p>
+                <div className="h-[180px] md:h-[200px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={dailyData}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                             <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} dy={10} />
                             <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
                             <Tooltip
-                                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontSize: '12px' }}
                             />
-                            <Line type="monotone" dataKey="completed" stroke="#6366f1" strokeWidth={2} dot={{ r: 3, fill: '#6366f1', strokeWidth: 0 }} activeDot={{ r: 6 }} />
+                            <Line type="monotone" dataKey="completed" stroke="#6366f1" strokeWidth={2} dot={{ r: 2, fill: '#6366f1', strokeWidth: 0 }} activeDot={{ r: 4 }} />
                         </LineChart>
                     </ResponsiveContainer>
                 </div>

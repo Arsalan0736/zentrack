@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths, differenceInDays, parseISO } from "date-fns";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Book, TrendingUp, CalendarIcon, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { JournalEntry } from "@/types";
 import { JournalEntryForm } from "./JournalEntryForm";
@@ -158,12 +158,35 @@ export function JournalView() {
         );
     }
 
+    const getMoodEmoji = (mood: string) => {
+        switch (mood) {
+            case 'great': return '😄';
+            case 'good': return '🙂';
+            case 'okay': return '😐';
+            case 'bad': return '😟';
+            case 'terrible': return '😢';
+            default: return '😐';
+        }
+    };
+
+    const stats = {
+        totalEntries: entries.length,
+        thisMonth: entriesThisMonth,
+        streak: currentStreak,
+        avgMood: entries.length > 0
+            ? (entries.reduce((acc, curr) => {
+                const moodMap: Record<string, number> = { great: 5, good: 4, okay: 3, bad: 2, terrible: 1 };
+                return acc + (moodMap[curr.mood] || 3);
+            }, 0) / entries.length).toFixed(1)
+            : 0
+    };
+
     return (
-        <div className="max-w-4xl mx-auto p-6">
-            <div className="flex justify-between items-center mb-8">
+        <div className="max-w-[1400px] mx-auto p-4 md:p-6 space-y-6 md:space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-800">My Journal</h1>
-                    <p className="text-slate-500 mt-1">Reflect on your journey, one day at a time</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-slate-800">Journal</h1>
+                    <p className="text-sm md:text-base text-slate-500 mt-1">Reflect on your journey and capture your thoughts</p>
                 </div>
                 <button
                     onClick={() => {
@@ -171,104 +194,110 @@ export function JournalView() {
                         setEditingEntry(null);
                         setShowForm(true);
                     }}
-                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2"
+                    className="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 active:scale-95 w-full sm:w-auto"
                 >
                     <Plus size={20} />
                     <span>New Entry</span>
                 </button>
             </div>
 
-            <div className="grid grid-cols-4 gap-4 mb-8">
-                <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="text-sm text-slate-500 mb-1">Total Entries</div>
-                    <div className="text-2xl font-bold text-slate-800">{entries.length}</div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <div className="text-slate-400 mb-1"><Book size={20} /></div>
+                    <div className="text-2xl md:text-3xl font-bold text-slate-800">{stats.totalEntries}</div>
+                    <div className="text-xs md:text-sm text-slate-500 font-medium">Total Entries</div>
                 </div>
-                <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="text-sm text-slate-500 mb-1">Current Streak</div>
-                    <div className="text-2xl font-bold text-green-600">{currentStreak} days</div>
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <div className="text-emerald-500 mb-1"><TrendingUp size={20} /></div>
+                    <div className="text-2xl md:text-3xl font-bold text-slate-800">{stats.thisMonth}</div>
+                    <div className="text-xs md:text-sm text-slate-500 font-medium">This Month</div>
                 </div>
-                <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="text-sm text-slate-500 mb-1">Best Streak</div>
-                    <div className="text-2xl font-bold text-blue-600">{bestStreak} days</div>
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <div className="text-orange-500 mb-1"><CalendarIcon size={20} /></div>
+                    <div className="text-2xl md:text-3xl font-bold text-slate-800">{stats.streak}</div>
+                    <div className="text-xs md:text-sm text-slate-500 font-medium">Day Streak</div>
                 </div>
-                <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="text-sm text-slate-500 mb-1">This Month</div>
-                    <div className="text-2xl font-bold text-orange-600">{entriesThisMonth}</div>
+                <div className="bg-white p-4 md:p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <div className="text-indigo-500 mb-1"><Star size={20} /></div>
+                    <div className="text-2xl md:text-3xl font-bold text-slate-800">{stats.avgMood}/5</div>
+                    <div className="text-xs md:text-sm text-slate-500 font-medium">Avg. Mood</div>
                 </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
-                        <button className="px-3 py-1 bg-white rounded-md shadow-sm text-sm font-medium text-slate-800">Calendar</button>
-                        <button className="px-3 py-1 text-sm font-medium text-slate-500 hover:text-slate-700">Tiles</button>
-                        <button className="px-3 py-1 text-sm font-medium text-slate-500 hover:text-slate-700">List</button>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                        <button onClick={handlePrevMonth} className="p-1 hover:bg-gray-100 rounded-full text-slate-500">
-                            <ChevronLeft size={20} />
-                        </button>
-                        <span className="font-bold text-slate-800 min-w-[120px] text-center">
-                            {format(currentDate, "MMMM yyyy")}
-                        </span>
-                        <button onClick={handleNextMonth} className="p-1 hover:bg-gray-100 rounded-full text-slate-500">
-                            <ChevronRight size={20} />
-                        </button>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-7 gap-4">
-                    {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
-                        <div key={`${day}-${i}`} className="text-center text-xs font-medium text-slate-400 py-2">
-                            {day}
-                        </div>
-                    ))}
-
-                    {Array.from({ length: monthStart.getDay() }).map((_, i) => (
-                        <div key={`empty-${i}`} />
-                    ))}
-
-                    {days.map(date => {
-                        const isSelected = isSameDay(date, selectedDate);
-                        const isToday = isSameDay(date, new Date());
-                        const entry = getEntryForDate(date);
-
-                        return (
-                            <button
-                                key={date.toISOString()}
-                                onClick={() => handleOpenEntry(date)}
-                                className={cn(
-                                    "h-24 rounded-xl border flex flex-col items-start justify-between p-3 transition-all hover:border-indigo-300 cursor-pointer",
-                                    isSelected ? "border-indigo-600 ring-1 ring-indigo-600 bg-indigo-50" : "border-gray-100",
-                                    isToday && !isSelected && "bg-gray-50",
-                                    entry && "bg-gradient-to-br from-orange-50 to-white"
-                                )}
-                            >
-                                <span className={cn(
-                                    "text-sm font-medium",
-                                    isToday ? "text-indigo-600" : "text-slate-700"
-                                )}>
-                                    {format(date, "d")}
-                                </span>
-
-                                {entry && (
-                                    <div className="w-full">
-                                        <div className="flex items-center gap-1 mb-1">
-                                            <div className="h-1.5 w-1.5 rounded-full bg-orange-400"></div>
-                                            <span className="text-xs text-slate-400 truncate">
-                                                {entry.mood === 'great' ? '😄' :
-                                                    entry.mood === 'good' ? '🙂' :
-                                                        entry.mood === 'okay' ? '😐' :
-                                                            entry.mood === 'bad' ? '😟' : '😢'}
-                                            </span>
-                                        </div>
-                                        <div className="h-1 w-full bg-orange-200 rounded-full"></div>
-                                    </div>
-                                )}
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="p-4 md:p-8">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                        <div className="flex items-center justify-between sm:justify-start gap-4 bg-gray-50 rounded-xl p-1.5 w-full sm:w-auto">
+                            <button onClick={handlePrevMonth} className="p-2 hover:bg-white rounded-lg shadow-sm transition-all text-slate-400 hover:text-indigo-600">
+                                <ChevronLeft size={20} />
                             </button>
-                        );
-                    })}
+                            <span className="font-bold text-slate-800 min-w-[140px] sm:min-w-[180px] text-center text-sm sm:text-base">
+                                {format(currentDate, "MMMM yyyy")}
+                            </span>
+                            <button onClick={handleNextMonth} className="p-2 hover:bg-white rounded-lg shadow-sm transition-all text-slate-400 hover:text-indigo-600">
+                                <ChevronRight size={20} />
+                            </button>
+                        </div>
+
+                        <div className="flex items-center justify-center gap-2 bg-gray-50 rounded-xl p-1.5 w-full sm:w-auto">
+                            <button
+                                className="px-4 py-2 rounded-lg text-xs md:text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm"
+                            >
+                                Calendar
+                            </button>
+                            <button
+                                className="px-4 py-2 rounded-lg text-xs md:text-sm font-medium transition-all text-slate-400 hover:text-slate-600"
+                            >
+                                List
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-1 md:gap-4">
+                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                            <div key={day} className="text-center text-[10px] md:text-sm font-bold text-slate-400 py-2">
+                                {day}
+                            </div>
+                        ))}
+
+                        {Array.from({ length: monthStart.getDay() }).map((_, i) => (
+                            <div key={`empty-${i}`} />
+                        ))}
+
+                        {days.map((day) => {
+                            const entry = getEntryForDate(day);
+                            const isSelected = isSameDay(day, selectedDate);
+                            const isToday = isSameDay(day, new Date());
+
+                            return (
+                                <button
+                                    key={day.toString()}
+                                    onClick={() => handleOpenEntry(day)}
+                                    className={cn(
+                                        "aspect-square p-1 md:p-4 rounded-xl md:rounded-2xl border transition-all relative group flex flex-col items-center justify-center",
+                                        entry ? "bg-indigo-50/50 border-indigo-100" : "bg-white border-gray-50 hover:border-gray-200",
+                                        isSelected ? "ring-2 ring-indigo-600 ring-offset-2" : "",
+                                        isToday && !isSelected ? "bg-gray-50" : ""
+                                    )}
+                                >
+                                    <span className={cn(
+                                        "font-bold text-xs md:text-lg absolute top-1 left-1 md:top-2 md:left-2",
+                                        entry ? "text-indigo-600" : "text-slate-300"
+                                    )}>
+                                        {format(day, 'd')}
+                                    </span>
+                                    {entry && (
+                                        <div className="flex flex-col items-center justify-center">
+                                            <span className="text-lg md:text-2xl">{getMoodEmoji(entry.mood)}</span>
+                                            <p className="mt-1 md:mt-2 text-[10px] md:text-xs text-slate-500 line-clamp-1 hidden sm:block">
+                                                {entry.content}
+                                            </p>
+                                        </div>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
         </div>
