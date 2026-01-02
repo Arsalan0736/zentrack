@@ -25,7 +25,7 @@ export default async function Home() {
                     },
                 }}
                 title="Master your routines with ZenTrack"
-                description="Premium UI components built with React and Tailwind CSS. Save time and ship your next project faster with our ready-to-use components."
+                description="Build lasting habits with an intuitive tracker designed for consistency. Track your daily progress, journal your thoughts, and visualize your growth with beautiful analytics."
                 actions={[
                     {
                         text: "Get Started",

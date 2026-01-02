@@ -1,20 +1,137 @@
 "use client";
 
+import { useState, useEffect, useMemo } from "react";
+import { format, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, subDays } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { Target, TrendingUp, Award, Calendar } from 'lucide-react';
-
-const monthlyData = [
-    { name: 'Oct 2025', completion: 0 },
-    { name: 'Nov 2025', completion: 0 },
-    { name: 'Dec 2025', completion: 45 },
-];
-
-const dailyData = Array.from({ length: 31 }, (_, i) => ({
-    day: i + 1,
-    completed: i > 22 ? Math.floor(Math.random() * 3) : 0,
-}));
+import { Habit } from "@/types";
 
 export function AnalyticsDashboard() {
+    const [habits, setHabits] = useState<Habit[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        fetchHabits();
+    }, []);
+
+    const fetchHabits = async () => {
+        try {
+            const res = await fetch('/api/habits');
+            const data = await res.json();
+            setHabits(Array.isArray(data) ? data : []);
+        } catch (error) {
+            console.error('Failed to fetch habits:', error);
+            setHabits([]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // Calculate monthly data for last 3 months
+    const monthlyData = useMemo(() => {
+        const months = [];
+        for (let i = 2; i >= 0; i--) {
+            const monthDate = subMonths(new Date(), i);
+            const monthStr = format(monthDate, 'yyyy-MM');
+            const monthName = format(monthDate, 'MMM yyyy');
+
+            const daysInMonth = eachDayOfInterval({
+                start: startOfMonth(monthDate),
+                end: endOfMonth(monthDate),
+            }).length;
+
+            let totalCompleted = 0;
+            habits.forEach(habit => {
+                habit.completedDates.forEach(d => {
+                    if (d.startsWith(monthStr)) totalCompleted++;
+                });
+            });
+
+            const totalPossible = habits.length * daysInMonth;
+            const completion = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+
+            months.push({ name: monthName, completion });
+        }
+        return months;
+    }, [habits]);
+
+    // Calculate daily data for last 30 days
+    const dailyData = useMemo(() => {
+        const days = [];
+        for (let i = 29; i >= 0; i--) {
+            const date = subDays(new Date(), i);
+            const dateStr = format(date, 'yyyy-MM-dd');
+            const completed = habits.filter(h =>
+                h.completedDates.some(d => d.startsWith(dateStr))
+            ).length;
+            days.push({ day: format(date, 'd'), completed });
+        }
+        return days;
+    }, [habits]);
+
+    // Calculate stats
+    const stats = useMemo(() => {
+        const activeHabits = habits.length;
+
+        // Average completion rate for current month
+        const currentMonth = format(new Date(), 'yyyy-MM');
+        const daysInCurrentMonth = eachDayOfInterval({
+            start: startOfMonth(new Date()),
+            end: endOfMonth(new Date()),
+        }).length;
+
+        let totalCompleted = 0;
+        habits.forEach(habit => {
+            habit.completedDates.forEach(d => {
+                if (d.startsWith(currentMonth)) totalCompleted++;
+            });
+        });
+        const totalPossible = habits.length * daysInCurrentMonth;
+        const avgCompletion = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+
+        // Calculate longest streak across all habits
+        let longestStreak = 0;
+        habits.forEach(habit => {
+            if (habit.streak && habit.streak > longestStreak) {
+                longestStreak = habit.streak;
+            }
+        });
+
+        // Find best month
+        let bestMonth = 'N/A';
+        let bestCompletion = 0;
+        monthlyData.forEach(m => {
+            if (m.completion > bestCompletion) {
+                bestCompletion = m.completion;
+                bestMonth = m.name;
+            }
+        });
+
+        return { activeHabits, avgCompletion, longestStreak, bestMonth };
+    }, [habits, monthlyData]);
+
+    // Sort habits by completion rate
+    const topHabits = useMemo(() => {
+        const currentMonth = format(new Date(), 'yyyy-MM');
+        const daysInCurrentMonth = eachDayOfInterval({
+            start: startOfMonth(new Date()),
+            end: endOfMonth(new Date()),
+        }).length;
+
+        return habits
+            .map(habit => {
+                const completedThisMonth = habit.completedDates.filter(d => d.startsWith(currentMonth)).length;
+                const rate = Math.round((completedThisMonth / daysInCurrentMonth) * 100);
+                return { ...habit, rate };
+            })
+            .sort((a, b) => b.rate - a.rate)
+            .slice(0, 3);
+    }, [habits]);
+
+    if (isLoading) {
+        return <div className="p-10 text-center text-slate-500">Loading analytics...</div>;
+    }
+
     return (
         <div className="max-w-6xl mx-auto p-6">
             <div className="mb-8">
@@ -29,7 +146,7 @@ export function AnalyticsDashboard() {
                     </div>
                     <div>
                         <div className="text-sm text-slate-500">Active Habits</div>
-                        <div className="text-2xl font-bold text-slate-800">2</div>
+                        <div className="text-2xl font-bold text-slate-800">{stats.activeHabits}</div>
                     </div>
                 </div>
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -38,7 +155,7 @@ export function AnalyticsDashboard() {
                     </div>
                     <div>
                         <div className="text-sm text-slate-500">Avg. Completion</div>
-                        <div className="text-2xl font-bold text-slate-800">4%</div>
+                        <div className="text-2xl font-bold text-slate-800">{stats.avgCompletion}%</div>
                     </div>
                 </div>
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -47,7 +164,7 @@ export function AnalyticsDashboard() {
                     </div>
                     <div>
                         <div className="text-sm text-slate-500">Longest Streak</div>
-                        <div className="text-2xl font-bold text-slate-800">1 days</div>
+                        <div className="text-2xl font-bold text-slate-800">{stats.longestStreak} days</div>
                     </div>
                 </div>
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -56,7 +173,7 @@ export function AnalyticsDashboard() {
                     </div>
                     <div>
                         <div className="text-sm text-slate-500">Best Month</div>
-                        <div className="text-2xl font-bold text-slate-800">Dec 2025</div>
+                        <div className="text-2xl font-bold text-slate-800">{stats.bestMonth}</div>
                     </div>
                 </div>
             </div>
@@ -83,28 +200,28 @@ export function AnalyticsDashboard() {
                 <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
                     <h3 className="text-lg font-bold text-slate-800 mb-6">Top Performing Habits</h3>
                     <div className="space-y-6">
-                        <div className="flex items-center gap-4">
-                            <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">1</div>
-                            <div className="flex-1">
-                                <div className="font-medium text-slate-800">Practicing DSA</div>
-                                <div className="text-xs text-slate-500">0 day streak</div>
-                            </div>
-                            <div className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-slate-600">10%</div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">2</div>
-                            <div className="flex-1">
-                                <div className="font-medium text-slate-800">Learning AI</div>
-                                <div className="text-xs text-slate-500">1 day streak</div>
-                            </div>
-                            <div className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-slate-600">6%</div>
-                        </div>
+                        {topHabits.length === 0 ? (
+                            <div className="text-slate-400 text-sm text-center py-4">No habits yet</div>
+                        ) : (
+                            topHabits.map((habit, index) => (
+                                <div key={habit.id} className="flex items-center gap-4">
+                                    <div className={`w-8 h-8 rounded-full ${index === 0 ? 'bg-indigo-100' : 'bg-indigo-50'} text-indigo-600 flex items-center justify-center font-bold text-sm`}>
+                                        {index + 1}
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="font-medium text-slate-800">{habit.name}</div>
+                                        <div className="text-xs text-slate-500">{habit.streak || 0} day streak</div>
+                                    </div>
+                                    <div className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-slate-600">{habit.rate}%</div>
+                                </div>
+                            ))
+                        )}
                     </div>
                 </div>
             </div>
 
             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-800 mb-2">Daily Activity (Last 90 Days)</h3>
+                <h3 className="text-lg font-bold text-slate-800 mb-2">Daily Activity (Last 30 Days)</h3>
                 <p className="text-sm text-slate-500 mb-6">Number of habits completed each day</p>
                 <div className="h-[200px] w-full">
                     <ResponsiveContainer width="100%" height="100%">

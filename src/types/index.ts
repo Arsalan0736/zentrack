@@ -9,9 +9,19 @@ export interface Habit {
     color: string;
 }
 
+export type Mood = 'great' | 'good' | 'okay' | 'bad' | 'terrible';
+
 export interface JournalEntry {
     id: string;
     date: string;
-    content: string;
-    mood: 'happy' | 'neutral' | 'sad';
+    mood: Mood;
+    gratitude: string;
+    highlights: string;
+    challenges: string;
+    learnings: string;
+    tomorrowGoals: string;
+    additionalNotes: string;
+    // Legacy field for backwards compatibility
+    content?: string;
+    tags?: string[];
 }

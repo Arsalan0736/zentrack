@@ -1,77 +1,122 @@
-import fs from 'fs';
-import path from 'path';
+import { MongoClient, Db, ObjectId } from 'mongodb';
 import { Habit, JournalEntry } from '@/types';
 
-const DATA_FILE = path.join(process.cwd(), 'data.json');
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://brokenangel9321_db_user:dI1F2TFOuMapOOyh@cluster0.er94fql.mongodb.net/?appName=Cluster0";
 
-interface Data {
-    habits: Habit[];
-    journalEntries: JournalEntry[];
+let client: MongoClient | null = null;
+let db: Db | null = null;
+
+async function getDb(): Promise<Db> {
+    if (db) return db;
+
+    client = new MongoClient(MONGODB_URI);
+    await client.connect();
+    db = client.db('zentrack');
+    console.log('Connected to MongoDB');
+    return db;
 }
 
-function readData(): Data {
-    if (!fs.existsSync(DATA_FILE)) {
-        return { habits: [], journalEntries: [] };
-    }
-    try {
-        const data = fs.readFileSync(DATA_FILE, 'utf-8');
-        return JSON.parse(data);
-    } catch (error) {
-        return { habits: [], journalEntries: [] };
-    }
+// Helper to convert MongoDB _id to string id
+function toHabit(doc: any): Habit {
+    return {
+        id: doc._id.toString(),
+        name: doc.name,
+        description: doc.description || '',
+        icon: doc.icon,
+        color: doc.color,
+        frequency: doc.frequency,
+        completedDates: doc.completedDates || [],
+        streak: doc.streak || 0,
+    };
 }
 
-function writeData(data: Data) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+function toJournalEntry(doc: any): JournalEntry {
+    return {
+        id: doc._id.toString(),
+        date: doc.date,
+        mood: doc.mood || 'okay',
+        gratitude: doc.gratitude || '',
+        highlights: doc.highlights || '',
+        challenges: doc.challenges || '',
+        learnings: doc.learnings || '',
+        tomorrowGoals: doc.tomorrowGoals || '',
+        additionalNotes: doc.additionalNotes || '',
+        content: doc.content || '',
+        tags: doc.tags || [],
+    };
 }
 
-export const db = {
-    habits: {
-        getAll: () => readData().habits,
-        create: (habit: Habit) => {
-            const data = readData();
-            data.habits.push(habit);
-            writeData(data);
-            return habit;
-        },
-        update: (id: string, updates: Partial<Habit>) => {
-            const data = readData();
-            const index = data.habits.findIndex((h) => h.id === id);
-            if (index !== -1) {
-                data.habits[index] = { ...data.habits[index], ...updates };
-                writeData(data);
-                return data.habits[index];
-            }
-            return null;
-        },
-        delete: (id: string) => {
-            const data = readData();
-            data.habits = data.habits.filter((h) => h.id !== id);
-            writeData(data);
-        },
-    },
-    journal: {
-        getAll: () => readData().journalEntries,
-        create: (entry: JournalEntry) => {
-            const data = readData();
-            data.journalEntries.push(entry);
-            writeData(data);
-            return entry;
-        },
-        update: (id: string, updates: Partial<JournalEntry>) => {
-            const data = readData();
-            const index = data.journalEntries.findIndex((e) => e.id === id);
-            if (index !== -1) {
-                data.journalEntries[index] = { ...data.journalEntries[index], ...updates };
-                writeData(data);
-                return data.journalEntries[index];
-            }
-            return null;
-        },
-        delete: (id: string) => {
-            const data = readData();
-            data.journalEntries = data.journalEntries.filter((e) => e.id !== id);
-            writeData(data);
-        },
-    },
-};
+// Habits
+export async function getHabits(): Promise<Habit[]> {
+    const database = await getDb();
+    const habits = await database.collection('habits').find({}).toArray();
+    return habits.map(toHabit);
+}
+
+export async function createHabit(habit: Omit<Habit, 'id' | 'completedDates' | 'streak'>): Promise<Habit> {
+    const database = await getDb();
+    const newHabit = {
+        ...habit,
+        completedDates: [],
+        streak: 0,
+    };
+    const result = await database.collection('habits').insertOne(newHabit);
+    return {
+        ...newHabit,
+        id: result.insertedId.toString(),
+    };
+}
+
+export async function updateHabit(id: string, updates: Partial<Habit>): Promise<Habit | null> {
+    const database = await getDb();
+    const { id: _, ...updateData } = updates;
+
+    await database.collection('habits').updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updateData }
+    );
+
+    const updated = await database.collection('habits').findOne({ _id: new ObjectId(id) });
+    return updated ? toHabit(updated) : null;
+}
+
+export async function deleteHabit(id: string): Promise<boolean> {
+    const database = await getDb();
+    const result = await database.collection('habits').deleteOne({ _id: new ObjectId(id) });
+    return result.deletedCount > 0;
+}
+
+// Journal
+export async function getJournalEntries(): Promise<JournalEntry[]> {
+    const database = await getDb();
+    const entries = await database.collection('journal').find({}).sort({ date: -1 }).toArray();
+    return entries.map(toJournalEntry);
+}
+
+export async function createJournalEntry(entry: Omit<JournalEntry, 'id'>): Promise<JournalEntry> {
+    const database = await getDb();
+    const result = await database.collection('journal').insertOne(entry);
+    return {
+        ...entry,
+        id: result.insertedId.toString(),
+    };
+}
+
+export async function updateJournalEntry(id: string, updates: Partial<JournalEntry>): Promise<JournalEntry | null> {
+    const database = await getDb();
+    const { id: _, ...updateData } = updates;
+
+    await database.collection('journal').updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updateData }
+    );
+
+    const updated = await database.collection('journal').findOne({ _id: new ObjectId(id) });
+    return updated ? toJournalEntry(updated) : null;
+}
+
+export async function deleteJournalEntry(id: string): Promise<boolean> {
+    const database = await getDb();
+    const result = await database.collection('journal').deleteOne({ _id: new ObjectId(id) });
+    return result.deletedCount > 0;
+}

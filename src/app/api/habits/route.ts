@@ -1,27 +1,32 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/store';
-import { Habit } from '@/types';
+import { getHabits, createHabit } from '@/lib/store';
 
 export async function GET() {
-    const habits = db.habits.getAll();
-    return NextResponse.json(habits);
+    try {
+        const habits = await getHabits();
+        return NextResponse.json(habits);
+    } catch (error) {
+        console.error('Failed to fetch habits:', error);
+        return NextResponse.json({ error: 'Failed to fetch habits' }, { status: 500 });
+    }
 }
 
 export async function POST(request: Request) {
-    const body = await request.json();
-    const { name, description, icon, color, frequency } = body;
+    try {
+        const body = await request.json();
+        const { name, description, icon, color, frequency } = body;
 
-    const newHabit: Habit = {
-        id: crypto.randomUUID(),
-        name,
-        description,
-        icon,
-        color,
-        frequency,
-        completedDates: [],
-        streak: 0,
-    };
+        const newHabit = await createHabit({
+            name,
+            description,
+            icon,
+            color,
+            frequency,
+        });
 
-    db.habits.create(newHabit);
-    return NextResponse.json(newHabit);
+        return NextResponse.json(newHabit);
+    } catch (error) {
+        console.error('Failed to create habit:', error);
+        return NextResponse.json({ error: 'Failed to create habit' }, { status: 500 });
+    }
 }

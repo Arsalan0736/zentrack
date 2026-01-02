@@ -1,23 +1,48 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/store';
-import { JournalEntry } from '@/types';
+import { getJournalEntries, createJournalEntry } from '@/lib/store';
 
 export async function GET() {
-    const entries = db.journal.getAll();
-    return NextResponse.json(entries);
+    try {
+        const entries = await getJournalEntries();
+        return NextResponse.json(entries);
+    } catch (error) {
+        console.error('Failed to fetch journal entries:', error);
+        return NextResponse.json({ error: 'Failed to fetch journal entries' }, { status: 500 });
+    }
 }
 
 export async function POST(request: Request) {
-    const body = await request.json();
-    const { date, content, mood } = body;
+    try {
+        const body = await request.json();
+        const {
+            date,
+            mood,
+            gratitude,
+            highlights,
+            challenges,
+            learnings,
+            tomorrowGoals,
+            additionalNotes,
+            content,
+            tags
+        } = body;
 
-    const newEntry: JournalEntry = {
-        id: crypto.randomUUID(),
-        date,
-        content,
-        mood,
-    };
+        const newEntry = await createJournalEntry({
+            date,
+            mood: mood || 'okay',
+            gratitude: gratitude || '',
+            highlights: highlights || '',
+            challenges: challenges || '',
+            learnings: learnings || '',
+            tomorrowGoals: tomorrowGoals || '',
+            additionalNotes: additionalNotes || '',
+            content: content || '',
+            tags: tags || [],
+        });
 
-    db.journal.create(newEntry);
-    return NextResponse.json(newEntry);
+        return NextResponse.json(newEntry);
+    } catch (error) {
+        console.error('Failed to create journal entry:', error);
+        return NextResponse.json({ error: 'Failed to create journal entry' }, { status: 500 });
+    }
 }
